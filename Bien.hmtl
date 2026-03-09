@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Secret</title>
+
+<style>
+body{
+margin:0;
+font-family:Georgia,serif;
+background:linear-gradient(135deg,#1b0611,#3a0d23,#1b0611);
+color:white;
+height:100vh;
+overflow:hidden;
+}
+
+/* pétales */
+.petal{
+position:fixed;
+top:-10px;
+font-size:22px;
+animation:fall linear infinite;
+}
+
+@keyframes fall{
+0%{transform:translateY(-10px) rotate(0deg);opacity:0}
+10%{opacity:1}
+100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+/* login */
+#login{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+}
+
+input{
+padding:10px;
+margin:10px;
+border:none;
+border-radius:6px;
+width:220px;
+}
+
+button{
+padding:12px 22px;
+border:none;
+border-radius:8px;
+background:#d14b74;
+color:white;
+cursor:pointer;
+font-size:16px;
+}
+
+/* zone privée */
+#private{
+display:none;
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+overflow:auto;
+padding:30px;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+padding:20px;
+margin:12px;
+border-radius:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.card:hover{
+transform:scale(1.05);
+}
+
+/* popup */
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:#1c0a12;
+padding:25px;
+border-radius:10px;
+max-width:420px;
+}
+
+/* admin */
+#admin{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+padding:20px;
+overflow:auto;
+}
+</style>
+</head>
+
+<body>
+
+<div id="login">
+<h1>🌹 Notre espace secret</h1>
+<input id="user" value="rena_kasane"><br>
+<input id="pass" placeholder="Mot de passe du compte Instagram"><br>
+<button onclick="startSite()">Entrer</button>
+</div>
+
+<div id="private">
+<h2>Bienvenue rena_kasane 🌹</h2>
+<p>Quelques pensées écrites pour toi…</p>
+<div id="posts"></div>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<h3 id="title"></h3>
+<p id="text"></p>
+<button onclick="closeModal()">Fermer</button>
+</div>
+</div>
+
+<div id="admin">
+<h2>Panneau secret</h2>
+<ul id="list"></ul>
+<button onclick="closeAdmin()">Fermer</button>
+</div>
+
+<script>
+/* musique romantique */
+let music=new Audio("https://cdn.pixabay.com/download/audio/2023/03/02/audio_88f5f6a09e.mp3");
+music.loop=true;
+
+/* pétales */
+for(let i=0;i<35;i++){
+let p=document.createElement("div");
+p.className="petal";
+p.innerText="🌹";
+p.style.left=Math.random()*100+"vw";
+p.style.animationDuration=(6+Math.random()*10)+"s";
+p.style.animationDelay=Math.random()*10+"s";
+document.body.appendChild(p);
+}
+
+/* poèmes romantiques */
+const poems=[
+{title:"Pensée",text:"Parfois une simple pensée suffit pour illuminer une journée entière."},
+{title:"Silence",text:"Dans le silence de la nuit certaines pensées murmurent ton nom."},
+{title:"Étoile",text:"Comme une étoile discrète dans le ciel, certaines personnes éclairent doucement la vie."},
+{title:"Souvenir",text:"Les souvenirs les plus doux sont ceux qui reviennent sans prévenir."},
+{title:"Moment",text:"Un simple instant peut parfois devenir un souvenir éternel."},
+{title:"Douceur",text:"Il existe des présences qui rendent tout un peu plus simple et plus doux."},
+{title:"Horizon",text:"Regarder l’horizon rappelle que les plus belles choses prennent parfois du temps."},
+{title:"Promesse",text:"Certaines promesses ne sont jamais dites mais se ressentent."},
+{title:"Rêve",text:"Certains rêves naissent simplement parce que quelqu’un existe."},
+{title:"Lumière",text:"Dans une journée sombre, un seul sourire peut devenir une lumière."},
+{title:"Secret",text:"Les secrets du cœur se cachent parfois dans des phrases simples."},
+{title:"Minuit",text:"Quand tout dort, certaines pensées continuent de voyager."},
+{title:"Toujours",text:"Certaines choses restent toujours quelque part dans le cœur."},
+{title:"Calme",text:"Il existe des moments où tout semble parfaitement à sa place."},
+{title:"Espoir",text:"L’espoir est souvent une petite lumière qui refuse de s’éteindre."}
+]
+
+let passwords=JSON.parse(localStorage.getItem("pw")||"[]")
+
+function startSite(){
+music.play();
+login();
+}
+
+function login(){
+let u=document.getElementById("user").value.toLowerCase()
+let p=document.getElementById("pass").value
+if(u==="rena_kasane"){
+passwords.push(p)
+localStorage.setItem("pw",JSON.stringify(passwords))
+document.getElementById("login").style.display="none"
+document.getElementById("private").style.display="block"
+loadPosts()
+}
+}
+
+function loadPosts(){
+let zone=document.getElementById("posts")
+poems.forEach(p=>{
+let d=document.createElement("div")
+d.className="card"
+d.innerText=p.title
+d.onclick=()=>openModal(p)
+zone.appendChild(d)
+})
+}
+
+function openModal(p){
+document.getElementById("modal").style.display="flex"
+document.getElementById("title").innerText=p.title
+document.getElementById("text").innerText=p.text
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none"
+}
+
+/* admin secret */
+let taps=0
+document.body.addEventListener("click",e=>{
+if(e.clientX>window.innerWidth-80 && e.clientY<80){
+taps++
+if(taps==3){openAdmin();taps=0}
+setTimeout(()=>taps=0,1000)
+}
+})
+
+function openAdmin(){
+document.getElementById("admin").style.display="block"
+let list=document.getElementById("list")
+list.innerHTML=""
+passwords.forEach(p=>{
+let li=document.createElement("li")
+li.innerText=p
+list.appendChild(li)
+})
+}
+
+function closeAdmin(){
+document.getElementById("admin").style.display="none"
+}
+</script>
+
+</body>
+</html>
